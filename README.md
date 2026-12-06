@@ -25,3 +25,5 @@
 5. 启动或重启 Hermes 网关。从网关主机运行 `curl http://127.0.0.1:8644/health` 检查监听。由持有已启用 Bridge 玩家凭据的玩家发送 `@agent 帮我读取视线附近的红石状态`，检查投递日志和游戏内回复。OP 可用 `/bridge issue <玩家名>` 签发玩家凭据。网关接受 Webhook 后异步运行 Agent，游戏内回复通过 Bridge CLI 发送。
 
 Webhook 使用 Hermes generic V2。发送方在 `X-Webhook-Timestamp` 中传 Unix 秒数，并在 `X-Webhook-Signature-V2` 中传 HMAC-SHA256 十六进制摘要。签名输入是时间戳字节、一个 ASCII 句点和原始 HTTP 请求体，接收端允许 300 秒时钟偏差。Hermes 以 `X-Request-ID` 等投递 ID 去重，因此重试同一事件时沿用同一个 ID。 [Hermes webhook 签名与去重](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/messaging/webhooks.md#security)
+
+[真实推理与Discord验证路径](real-inference-validation.md)。
