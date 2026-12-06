@@ -1,29 +1,31 @@
 # 本机 Hermes 安装与 Discord 接入
 
-准备日期：2026-12-06。
+准备日期：2026-12-06。已修正为Hermes原生命令和默认配置目录，不使用项目自定义包装命令。
 
 ## 已安装
 
 - 运行环境：本机 WSL2，发行版 Ubuntu-26.04，用户 young。
 - Hermes：官方 stable 渠道 v0.23.6，提交 a6d60eda2aa6；Python 3.14.9。
 - 程序目录：/home/young/.local/share/hermes-agent。
-- 本项目独立配置：/home/young/.hermes-mc-bridge。
-- 专用命令：/home/young/.local/bin/hermes-mc-bridge。后续都使用这个命令，避免误用默认 ~/.hermes 配置。
+- 实际配置：/home/young/.hermes。
+- 使用Hermes原生 `hermes` 命令；PowerShell中可通过WSL调用。
 - 已装 Bridge Linux CLI 和 mc-harness-bridge skill。尚未配置实际Minecraft源服地址/凭据，也未启动模型推理或Discord连接。
 - 不需要安装另一个模拟人类的bot；Hermes就是接收你消息的bot。
 
 ## 1. 打开放 key 的文件
 
+模型和Discord字段已合并到默认目录；原独立目录只保留作迁移备份，不再作为运行配置。
+
 在 Windows 文件资源管理器地址栏输入：
 
 ```text
-\\wsl.localhost\Ubuntu-26.04\home\young\.hermes-mc-bridge
+\\wsl.localhost\Ubuntu-26.04\home\young\.hermes
 ```
 
 使用编辑器打开其中的 `.env`。也可以在 PowerShell 执行：
 
 ```powershell
-notepad.exe '\\wsl.localhost\Ubuntu-26.04\home\young\.hermes-mc-bridge\.env'
+notepad.exe '\\wsl.localhost\Ubuntu-26.04\home\young\.hermes\.env'
 ```
 
 这是实际生效的凭据文件，不是模板副本。已准备空白字段；保留文件名 `.env`，不要另存成 `.env.txt`。文件位于Linux文件系统，权限600，目录700，不在项目Git仓库中。
@@ -45,15 +47,15 @@ notepad.exe '\\wsl.localhost\Ubuntu-26.04\home\young\.hermes-mc-bridge\.env'
 在Windows PowerShell运行：
 
 ```powershell
-wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge model
+wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes model
 ```
 
-按向导选择提供方、实际模型ID，以及自定义接口需要的base URL。当前默认模型仍为安装器示例，尚未替你选择。
+按向导选择提供方、实际模型ID，以及自定义接口需要的base URL。已核对当前提供方为DeepSeek、模型deepseek-flash；API认证与模型列表检查通过。要变更模型仍用原生向导。
 
 之后启动一次本地聊天确认模型能回复：
 
 ```powershell
-wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge
+wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes
 ```
 
 这一步会调用你选择的模型；应在你填好凭据后自己执行。模型能回复后再接Discord，便于区分模型配置与Discord配置问题。
@@ -106,7 +108,7 @@ DISCORD_AUTO_THREAD=false
 也可使用Hermes向导检查Discord配置、生成邀请链接：
 
 ```powershell
-wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge gateway setup
+wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes gateway setup
 ```
 
 选择Discord并按提示操作。向导可能与Discord通信验证token；不要把token写进终端命令参数。
@@ -114,7 +116,7 @@ wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge gateway setup
 ## 6. 启动 gateway 并发第一条消息
 
 ```powershell
-wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge gateway run
+wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes gateway run
 ```
 
 先以前台方式运行，保留这个终端。它会连接Discord；在测试频道发：
@@ -128,7 +130,7 @@ wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge gateway run
 检查状态：
 
 ```powershell
-wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge gateway status
+wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes gateway status
 ```
 
 关闭前台gateway：在运行它的终端按Ctrl+C。编辑.env后重启gateway才验证新值。
@@ -137,7 +139,7 @@ wsl -d Ubuntu-26.04 -- /home/young/.local/bin/hermes-mc-bridge gateway status
 
 Bridge CLI和skill已放好，但不会自动使用之前的临时测试服凭据。需要实际MC服务端的Bridge地址、证书信任文件与bot token，建立source profile。Hermes要能从其WSL环境访问该地址。
 
-Discord -> Hermes -> CLI -> Minecraft 与游戏 @agent -> Mod Webhook -> Hermes 是两个入口。先完成前者；需要游戏触发时，再把项目里的hermes-webhook.example.yaml合并到这个独立配置目录的config.yaml，并设置签名密钥。不要用示例文件覆盖整份config.yaml。
+Discord -> Hermes -> CLI -> Minecraft 与游戏 @agent -> Mod Webhook -> Hermes 是两个入口。先完成前者；需要游戏触发时，再把项目里的hermes-webhook.example.yaml合并到默认配置目录的config.yaml，并设置签名密钥。不要用示例文件覆盖整份config.yaml。
 
 [Hermes Webhook文档](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/webhooks)
 
@@ -146,11 +148,11 @@ Discord -> Hermes -> CLI -> Minecraft 与游戏 @agent -> Mod Webhook -> Hermes 
 - bot离线：检查gateway终端，token是否填对、Message Content Intent是否开启。
 - bot在线但不回复：检查DISCORD_ALLOWED_USERS、是否@了它、频道可见/发言权限。
 - 能收到消息但模型报错：回到model向导核对key、base URL、模型ID及额度。
-- 找不到本项目配置：使用hermes-mc-bridge专用命令；可运行 `config path` / `config env-path` 确认。
+- 找不到配置：使用Hermes原生hermes命令；可运行 `config path` / `config env-path` 确认。
 - 安装器跳过了浏览器与桌面控制工具；当前终端/Discord用途不依赖它们，需要时再装。
 
 ## 本次完成的验证
 
-官方安装器退出成功；--version显示v0.23.6 stable；model/gateway帮助可用；config path/env-path确认为本项目独立目录；config check格式检查通过；gateway status显示尚未运行；Bridge CLI version正常。
+官方安装器退出成功；--version显示v0.23.6 stable；model/gateway帮助可用；config path/env-path确认为默认目录；config check格式检查通过；gateway status显示尚未运行；Bridge CLI version正常。
 
-尚未填入key或Discord token，因此没有宣称模型推理和Discord收发已经成功。
+用户已填写模型和Discord凭据。只读检查通过：模型API认证、模型列表包含配置模型、Discord bot身份、两个必要intents开启、bot加入1个服务器。Gateway仍未运行，尚未执行模型生成或频道收发。
