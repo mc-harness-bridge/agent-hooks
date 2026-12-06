@@ -27,3 +27,5 @@
 Webhook 使用 Hermes generic V2。发送方在 `X-Webhook-Timestamp` 中传 Unix 秒数，并在 `X-Webhook-Signature-V2` 中传 HMAC-SHA256 十六进制摘要。签名输入是时间戳字节、一个 ASCII 句点和原始 HTTP 请求体，接收端允许 300 秒时钟偏差。Hermes 以 `X-Request-ID` 等投递 ID 去重，因此重试同一事件时沿用同一个 ID。 [Hermes webhook 签名与去重](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/messaging/webhooks.md#security)
 
 [真实推理与Discord验证路径](real-inference-validation.md)。
+
+[本机安装与Discord操作指南（中文）](local-hermes-discord-setup.zh-CN.md)。
