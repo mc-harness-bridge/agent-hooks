@@ -29,3 +29,5 @@ Webhook 使用 Hermes generic V2。发送方在 `X-Webhook-Timestamp` 中传 Uni
 [真实推理与Discord验证路径](real-inference-validation.md)。
 
 [本机安装与Discord操作指南（中文）](local-hermes-discord-setup.zh-CN.md)。
+
+[Lark聊天入口及用户ID排错](lark-entry.md)。
