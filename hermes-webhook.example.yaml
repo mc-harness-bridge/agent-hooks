@@ -25,6 +25,7 @@ platforms:
             Dimension {player.dimension}
             Position {player.position}
             View direction {player.look}
+            Look target {player.target}
             Main hand {player.mainHand}
             Off hand {player.offHand}
             Snapshot {snapshot}
