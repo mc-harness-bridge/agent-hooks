@@ -15,8 +15,7 @@
 2. 将本仓库的 skill 复制到当前 Hermes 配置使用的 skills 目录。默认目录可以用以下命令安装。 [Hermes skills 文档](https://hermes-agent.nousresearch.com/docs/guides/work-with-skills)
 
    ```bash
-   mkdir -p ~/.hermes/skills/mc-harness-bridge
-   cp skills/mc-harness-bridge/SKILL.md ~/.hermes/skills/mc-harness-bridge/
+   gh skill install mc-harness-bridge/mc-harness-bridge mc-harness-bridge@v0.1.0 --dir "${HERMES_HOME:-$HOME/.hermes}/skills"
    hermes skills list
    ```
 
