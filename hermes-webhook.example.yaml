@@ -9,7 +9,7 @@ platforms:
           secret: "REPLACE_WITH_MINECRAFT_WEBHOOK_SECRET"
           signature: generic
           filters:
-            - field: event
+            - field: payload.event
               equals: minecraft.agent.request
           skills: ["mc-harness-bridge"]
           toolsets: ["terminal"]
